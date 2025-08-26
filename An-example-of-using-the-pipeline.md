@@ -39,11 +39,11 @@ rm short_read/*/reads/anonymous_reads.fq.gz
 We retrieve the code of the pipeline.
 
 ```sh
-git clone git@github.com:baptwr/metageno-pipeline.git
+git clone git@github.com:UMMISCO/strainmake.git
 ```
 
 To run the pipeline it needs a list of samples.
-It is a TSV file, see an example [there](https://github.com/baptwr/metageno-pipeline/blob/79bd0be4ddeef65af8baee3f82b4a3ced496e5e2/data/config_data.tsv).
+It is a TSV file, see an example [there](https://github.com/UMMISCO/strainmake/blob/79bd0be4ddeef65af8baee3f82b4a3ced496e5e2/data/config_data.tsv).
 
 The following will work, but you must change the paths to the sample with your own situation:
 
@@ -61,7 +61,7 @@ The `type` column allows three values among `R1`, `R2` (for short-reads) and `lo
 
 ### Configuration
 
-[`config/template_config.yaml`](https://github.com/baptwr/metageno-pipeline/blob/master/config/template_config.yaml) is the file to modify to adjust settings of the different tools.
+[`config/template_config.yaml`](https://github.com/UMMISCO/strainmake/blob/master/config/template_config.yaml) is the file to modify to adjust settings of the different tools.
 
 In this example, we use simulated samples, so we will pass the preprocessing step. 
 We want to perform hybrid assembly, gene catalogue building from the assemblies, binning, bins postprocessing (selecting best and dereplicating for having MAGs, taxonomical annotation, metabolic model reconstruction), strain profiling using inStrain.
@@ -235,18 +235,18 @@ It is useful if you want to perform benchmark for example.
 
 ### GTDB-Tk
 
-If you need to run the GTDB-Tk step for annotating the MAGs, ensure you have downloaded the reference DB and put the path in [`workflow/envs/gtdb_tk.yaml`](https://github.com/baptwr/metageno-pipeline/blob/79bd0be4ddeef65af8baee3f82b4a3ced496e5e2/workflow/envs/gtdb_tk.yaml), under `GTDBTK_DATA_PATH`. See the [GTDB-Tk doc](https://ecogenomics.github.io/GTDBTk/installing/index.html#gtdb-tk-reference-data) for details on reference data.
+If you need to run the GTDB-Tk step for annotating the MAGs, ensure you have downloaded the reference DB and put the path in [`workflow/envs/gtdb_tk.yaml`](https://github.com/UMMISCO/strainmake/blob/79bd0be4ddeef65af8baee3f82b4a3ced496e5e2/workflow/envs/gtdb_tk.yaml), under `GTDBTK_DATA_PATH`. See the [GTDB-Tk doc](https://ecogenomics.github.io/GTDBTk/installing/index.html#gtdb-tk-reference-data) for details on reference data.
 
 ### CarveMe
 
 For using CarveMe, you must have a [Gurobi](https://www.gurobi.com) license file. 
-The path to the license file has to be added in [`workflow/envs/carveme.yaml`](https://github.com/baptwr/metageno-pipeline/blob/master/workflow/envs/carveme.yaml), under `GRB_LICENSE_FILE`.
+The path to the license file has to be added in [`workflow/envs/carveme.yaml`](https://github.com/UMMISCO/strainmake/blob/master/workflow/envs/carveme.yaml), under `GRB_LICENSE_FILE`.
 
 ### Structuring input data
 
 Since we do not need to preprocess the data, we will organize the data already into the Snakemake `results` folder.
 We do it to prevent Snakemake from wanting to regenerate them in `results`.
-See [*Using preprocessed reads*](https://github.com/baptwr/metageno-pipeline?tab=readme-ov-file#using-preprocessed-reads).
+See [*Using preprocessed reads*](https://github.com/UMMISCO/strainmake?tab=readme-ov-file#using-preprocessed-reads).
 
 ```sh
 cd metageno-pipeline/
@@ -267,7 +267,7 @@ sample_0_1.fastq.gz  sample_1_1.fastq.gz
 
 ### Snakefile
 
-We now need to adapt the main Snakefile, located in [`workflow/Snakefile`](https://github.com/baptwr/metageno-pipeline/blob/master/workflow/Snakefile), to the analysis we want to perform.
+We now need to adapt the main Snakefile, located in [`workflow/Snakefile`](https://github.com/UMMISCO/strainmake/blob/master/workflow/Snakefile), to the analysis we want to perform.
 The Snakefile is a file containing Snakemake rules, you can see more details [there](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html).
 
 The idea is to include finale parts we want to generate depending on the analysis.
@@ -318,7 +318,7 @@ rule all:
 ### CLI
 
 Note that a CLI can help to build the YAML configuration as well as the Snakefile.
-See [*Help with configuration file*](https://github.com/baptwr/metageno-pipeline?tab=readme-ov-file#help-with-configuration-file).
+See [*Help with configuration file*](https://github.com/UMMISCO/strainmake?tab=readme-ov-file#help-with-configuration-file).
 
 ## Running the pipeline
 
