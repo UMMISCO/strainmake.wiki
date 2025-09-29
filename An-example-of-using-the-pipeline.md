@@ -5,6 +5,21 @@ This page contains an example of setting up and using the pipeline to perform hy
 * [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This example has been tested with snakemake 8.24.1.
 * [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html).
 
+## Using Docker
+
+You can use the Docker image, and run everything via a Docker container (Snakemake is the entrypoint):
+
+```sh
+docker pull bapt931894/strainmake:latest
+# for example the following command will output the help of Snakemake (used as workflow management system here)
+docker run strainmake -h 
+```
+
+Note that you should mount [volumes](https://docs.docker.com/engine/storage/volumes/) for keeping the generated data.
+See the [README](https://github.com/UMMISCO/strainmake/edit/master/README.md) for an example.
+
+Configuration, paths, etc., should also be consistent with the container file context.
+
 # Data
 
 In this example we will use two samples of the [CAMI II](https://www.nature.com/articles/s41592-022-01431-4)'s `strain-madness` dataset, simulated in short- and long-read by the authors of this challenge.
@@ -58,6 +73,8 @@ sample	sample_id	type
 ```
 
 The `type` column allows three values among `R1`, `R2` (for short-reads) and `long` (for long-reads).
+
+If you use Docker, you should adapt the paths.
 
 ### Configuration
 
