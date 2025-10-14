@@ -266,7 +266,7 @@ We do it to prevent Snakemake from wanting to regenerate them in `results`.
 See [*Using preprocessed reads*](https://github.com/UMMISCO/strainmake?tab=readme-ov-file#using-preprocessed-reads).
 
 ```sh
-cd metageno-pipeline/
+cd strainmake/
 python3 workflow/scripts/prepare/already_preprocessed_seq.py --long-reads-seq-format fastq ../data.tsv
 ```
 
