@@ -54,7 +54,7 @@ rm short_read/*/reads/anonymous_reads.fq.gz
 We retrieve the code of the pipeline.
 
 ```sh
-git clone git@github.com:UMMISCO/strainmake.git
+git clone https://github.com/UMMISCO/strainmake.git
 ```
 
 To run the pipeline it needs a list of samples.
