@@ -1,1 +1,1 @@
-Welcome to the metageno-pipeline wiki!
+Welcome to the StrainMake wiki!
