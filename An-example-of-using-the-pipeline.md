@@ -98,15 +98,17 @@ fastp:
   compression: 2 # --compression command of fastp
   minimal_read_length: 50 # --length_required command of fastp
   qualified_quality_phred: 15 # quality value (phred) that a base is qualified
+  other_params: "" # other parameters to pass to fastp (e.g. "--nsplit 100")
 
 # the same, but for long reads
 fastp_long_read:
   compression: 2 # --compression command of fastp
   minimal_read_length: 1000 # --length_required command of fastp
   qualified_quality_phred: 12 # quality value (phred) that a base is qualified
+  other_params: "" # other parameters to pass to fastplong (e.g. "--n_base_limit 100")
 
 bowtie2:
-  index_name: GRCh38_noalt_as # for human. See others at https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml
+  index_name: chm13v2.0 # for human. See others at https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml
   threads: 4
 
 # samples sequencing depth that will be used for hybrid assembly, binning, etc. (only)
@@ -131,6 +133,7 @@ assembly:
     threads: 20
     memory_limit: 50 # in GB
     min_contig_len: 1000
+    other_params: "" # other parameters to pass to hybridspades
 
 ################################################################################
 #                               Assembly quality                               #
@@ -138,7 +141,6 @@ assembly:
 
 quast:
   threads: 4
-  reference_genomes_dir:
 
 ################################################################################
 #                          Non redundant gene catalog                          #
@@ -225,6 +227,9 @@ bins_postprocessing:
       threads: 5
   carveme:
     threads: 5
+  bakta:
+    threads: 10
+    parallel_jobs: 2 # number of Bakta processes to run in parallel
 
 ################################################################################
 #                             Taxonomic profiling                              #
@@ -239,7 +244,12 @@ bins_postprocessing:
 strains_profiling:
   minimap2:
     threads: 20
+  freebayes:
+    min_alternate_count: 1
+    min_alternate_fraction: 0.01
   instrain:
+    threads: 20
+  floria:
     threads: 20
 ```
 
