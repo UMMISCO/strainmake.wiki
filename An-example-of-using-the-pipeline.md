@@ -631,4 +631,4 @@ python3 workflow/scripts/multiqc_results/generate_multiqc_report.py \
   --multiqc-config workflow/scripts/multiqc_results/multiqc_config.yaml
 ```
 
-See also the README.
+See also the [README](https://github.com/UMMISCO/strainmake/tree/master/workflow/scripts/multiqc_results#readme).
