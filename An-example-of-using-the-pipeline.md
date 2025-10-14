@@ -266,7 +266,8 @@ If you need to run the GTDB-Tk step for annotating the MAGs, ensure you have dow
 
 ### CarveMe
 
-For using CarveMe, you must have a [Gurobi](https://www.gurobi.com) license file. 
+For using CarveMe, you must have a [Gurobi](https://www.gurobi.com) license file.
+Gurobi licenses are free [for academics](https://www.gurobi.com/academia/academic-program-and-licenses/).
 The path to the license file has to be added in [`workflow/envs/carveme.yaml`](https://github.com/UMMISCO/strainmake/blob/master/workflow/envs/carveme.yaml), under `GRB_LICENSE_FILE`.
 
 ### Structuring input data
