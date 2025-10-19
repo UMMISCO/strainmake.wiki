@@ -631,4 +631,14 @@ python3 workflow/scripts/multiqc_results/generate_multiqc_report.py \
   --multiqc-config workflow/scripts/multiqc_results/multiqc_config.yaml
 ```
 
+If using the Docker version, use a command like:
+
+```sh
+docker run --rm -it \
+  -v ... \
+  --entrypoint /opt/conda/envs/snakemake8.24.1/bin/python3 \
+  strainmake:latest \
+  workflow/scripts/multiqc_results/generate_multiqc_report.py --help
+```
+
 See also the [README](https://github.com/UMMISCO/strainmake/tree/master/workflow/scripts/multiqc_results#readme).
