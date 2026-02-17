@@ -256,6 +256,133 @@ strains_profiling:
 
 </details>
 
+<details>
+
+```diff
+@@ -1,4 +1,4 @@
+-samples: data/config_data.tsv
++samples: <path_to_TSV_produced_beforehand>
+ lr_seq_format: fastq # depending on the format of the long reads to use (can be 'fastq', 'fasta')
+ 
+ ################################################################################
+@@ -26,8 +26,8 @@
+ # only fill it if you want to subsample those reads, if, for hybrid assembly, binning, you want to use the 
+ # same FASTA/FASTQ used for LR/SR assembly, let those values empty
+ downsizing_for_hybrid:
+-  sr: "5g"
+-  lr: "5g"
++  sr:
++  lr:
+ 
+ lr_technology: pacbio # can be 'pacbio', 'pacbio-hifi', 'nanopore'
+ 
+@@ -37,37 +37,14 @@
+ 
+ assembly:
+   assembler: # to be implemented (megahit, metaspades, idbaud...)
+-    - megahit 
+-    - metaspades
+   long_read_assembler:
+-    - metaflye
+   hybrid_assembler: # ensure you have long reads data for it to work
+     - hybridspades
+-  # MEGAHIT configuration
+-  megahit:
+-    threads: 4
+-    min_contig_len: 500 # minimal contig length to be kept in the produced assembly
+-    other_params: "" # other parameters to pass to megahit
+-  # SPAdes configuration
+-  metaspades:
+-    threads: 4
+-    memory_limit: 50 # in GB
+-    min_contig_len: 500 # minimal contig length to be kept in the produced assembly
+-    other_params: "" # other parameters to pass to metaspades
+-  metaflye:
+-    threads: 4
+-    method: nanopore # or "pacbio"
+-    min_contig_len: 500 # minimal contig length to be kept in the produced assembly
+-    other_params: "" # other parameters to pass to metaflye
+   hybridspades:
+-    threads: 4
++    threads: 20
+     memory_limit: 50 # in GB
+-    min_contig_len: 500 # minimal contig length to be kept in the produced assembly
++    min_contig_len: 1000
+     other_params: "" # other parameters to pass to hybridspades
+-  hylight:
+-    threads: 4
+-    min_contig_len: 500 # minimal contig length to be kept in the produced assembly
+-    other_params: "" # other parameters to pass to hylight (e.g. "--nsplit 100")
+ 
+ ################################################################################
+ #                               Assembly quality                               #
+@@ -93,29 +70,26 @@
+ 
+ binning:
+   binner: # currently: metabat2, semibin2. Others to be implemented
+-    # - metabat2 
+-    - semibin2
+-    # - vamb
++    - metabat2 
++    - vamb
+   long_read_binner:
+-    - semibin2
+   # minimap2 configuration for reads mapping
+   minimap2:
+-    threads: 4
++    threads: 20
++  samtools:
++    threads: 10
+   # MetaBAT 2 configuration
+   metabat2:
+     min_contig_size: 1500 # minimun size of 1500 bp per the MetaBAT 2 doc
+     minimum_mean_coverage: 1 # minimum mean coverage of a contig in each library for binning
+     min_bin_size: 200000 # minimum size of a bin as the output
+-    threads: 4 # put 0 for using all cores
+-  semibin2:
+-    environment: ocean # (human_gut, dog_cut, ocean...) see https://semibin.readthedocs.io/en/latest/usage/#easy-single-binning-mode
+-    threads: 4 # put 0 for using all cores
++    threads: 20 # put 0 for using all cores
+   vamb:
+     minfasta: 200000 # minimum bin size to output as fasta
+     gpu: "" # if you don't want to use GPU, just let a "", if you want put "--cuda"
+-    epochs: 50 # number of epochs for VAE training
+-    threads: 10
+-    batch_sizes: [5 10 30]
++    epochs: 240 # number of epochs for VAE training
++    threads: 20
++    batch_sizes: [25 75 150 225]
+     start_batch_size: 10
+ 
+ ################################################################################
+@@ -131,7 +105,7 @@
+ 
+ bins_refinement:
+   binette:
+-    threads: 4
++    threads: 20
+     low_mem: "" # if you want to run DIAMOND in low memory mode replace "" by "--low_mem"
+ 
+ ################################################################################
+@@ -173,13 +147,7 @@
+ #                             Taxonomic profiling                              #
+ ################################################################################
+ 
+-taxonomic_profiling:
+-  metaphlan:
+-    threads: 4
+-  meteor:
+-    threads: 10
+-    downsize:
+-      - 10000000 # number of reads to downsize to (in millions) (can pass more values)
++# no analysis
+ 
+ ################################################################################
+ #                              Strains profiling                               #
+```
+
+</details>
+
 As seen in the YAML, for assembly we only added `hybridspades` since we want to only perform hybrid assembly using hybridSPAdes.
 But it is possible to add several supported assemblers.
 In this case, the analyzes (assembly, binning, etc.) will be performed in parallel.
