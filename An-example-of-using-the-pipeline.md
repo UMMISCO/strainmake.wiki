@@ -7,12 +7,12 @@ This page contains an example of setting up and using the pipeline to perform hy
 
 ## Using Docker
 
-You can use the Docker image, and run everything via a Docker container (Snakemake is the entrypoint):
+You can use the Docker image, and run everything via a Docker container (`strainmake` is the entrypoint):
 
 ```sh
 docker pull bapt931894/strainmake:latest
-# for example the following command will output the help of Snakemake (used as workflow management system here)
-docker run strainmake -h 
+# show CLI help
+docker run --rm bapt931894/strainmake --help
 ```
 
 Note that you should mount [volumes](https://docs.docker.com/engine/storage/volumes/) for keeping the generated data.
@@ -51,10 +51,18 @@ rm short_read/*/reads/anonymous_reads.fq.gz
 
 ## Setting up
 
-We retrieve the code of the pipeline.
+We retrieve the code of the pipeline and install it.
 
 ```sh
 git clone https://github.com/UMMISCO/strainmake.git
+cd strainmake/
+pip install -e .
+```
+
+Test it:
+
+```sh
+strainmake --version
 ```
 
 To run the pipeline it needs a list of samples.
@@ -249,7 +257,10 @@ strains_profiling:
     min_alternate_count: 1
     min_alternate_fraction: 0.01
   instrain:
-    threads: 20
+    profile:
+      threads: 20
+    compare:
+      threads: 20
   floria:
     threads: 20
 ```
@@ -388,6 +399,11 @@ But it is possible to add several supported assemblers.
 In this case, the analyzes (assembly, binning, etc.) will be performed in parallel.
 It is useful if you want to perform benchmark for example.
 
+#### CLI
+
+Note that a subcommand can help to build the YAML configuration.
+Check `strainmake init --help`.
+
 ### GTDB-Tk
 
 If you need to run the GTDB-Tk step for annotating the MAGs, ensure you have downloaded the reference DB and put the path in [`workflow/envs/gtdb_tk.yaml`](https://github.com/UMMISCO/strainmake/blob/79bd0be4ddeef65af8baee3f82b4a3ced496e5e2/workflow/envs/gtdb_tk.yaml), under `GTDBTK_DATA_PATH`. See the [GTDB-Tk doc](https://ecogenomics.github.io/GTDBTk/installing/index.html#gtdb-tk-reference-data) for details on reference data.
@@ -406,7 +422,7 @@ See [*Using preprocessed reads*](https://github.com/UMMISCO/strainmake?tab=readm
 
 ```sh
 cd strainmake/
-python3 workflow/scripts/prepare/already_preprocessed_seq.py --long-reads-seq-format fastq ../data.tsv
+strainmake prepare import-preprocessed --lr-format fastq path/to/data.tsv
 ```
 
 We now have something like this:
@@ -423,12 +439,26 @@ sample_0_1.fastq.gz  sample_1_1.fastq.gz
 
 ### Snakefile
 
-We now need to adapt the main Snakefile, located in [`workflow/Snakefile`](https://github.com/UMMISCO/strainmake/blob/master/workflow/Snakefile), to the analysis we want to perform.
-The Snakefile is a file containing Snakemake rules, you can see more details [there](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html).
+Use `strainmake build` to generate the Snakefile automatically from the config — no manual editing required.
 
-The idea is to include finale parts we want to generate depending on the analysis.
-Comments explicit what each line of the `rule all` does.
-So for us:
+By default every section present in the config is rendered. 
+Use `--perform` to restrict to specific pipeline steps, and `--post-processing`, `--taxonomic-profiling`, or `--strain-profiling` for finer control within those steps:
+
+```sh
+# Only assembly + binning + postprocessing with specific tools:
+strainmake build --config path/to/config.yaml --output workflow/Snakefile_example.smk \
+    --perform assembly --perform binning --perform postprocessing \
+    --post-processing gtdbtk --post-processing coverage --post-processing carveme --post-processing bakta \
+    --strain-profiling instrain
+```
+
+Available `--perform` steps: `preprocessing`, `assembly`, `binning`, `postprocessing`, `taxo_profiling`, `strain_profiling`.
+`--post-processing` tools: `gtdbtk`, `coverage` (checkm1), `carveme`, `bakta` — dRep + quality filtration are always included when postprocessing is active.
+`--taxonomic-profiling` tools: `meteor`, `metaphlan`, `strainscan`.
+`--strain-profiling` tools: `instrain`, `floria`.
+
+This renders the pipeline's Jinja2 template and produces a `rule all` containing only the targets relevant to your selection.
+For reference, the `rule all` generated for this example (assembly + binning + postprocessing + strain profiling with inStrain only) looks like:
 
 <details>
 
@@ -438,21 +468,27 @@ rule all:
             # assembly part
             expand("results/03_assembly/{assembler}/{sample}/assembly.fa.gz", 
                    assembler=ASSEMBLER + HYBRID_ASSEMBLER, sample=SAMPLES),
+            expand("results/03_assembly/{assembler_long_read}/{sample_lr}/assembly.fa.gz", 
+                   assembler_long_read=LONG_READ_ASSEMBLER, sample_lr=SAMPLES_LR),
             # assembly qc
             expand("results/04_assembly_qc/quast/{assembler}/{sample}/report.html", 
                    assembler=ASSEMBLER + HYBRID_ASSEMBLER, sample=SAMPLES),
+            expand("results/04_assembly_qc/quast/{assembler_lr}/{sample_lr}/report.html", 
+                   assembler_lr=LONG_READ_ASSEMBLER, sample_lr=SAMPLES_LR),
             # non redundant gene catalog
             expand("results/04_assembly_qc/gene_clustering/{assembler}/non_redundant_gene_catalog.fna.gz",
                    assembler = ASSEMBLER + HYBRID_ASSEMBLER + LONG_READ_ASSEMBLER),
             # binning (step 05) + bins qc (step 06)
             expand("results/05_binning/{binner}/bins/{assembler}/{sample}",
                    binner = SHORT_READ_BINNER, assembler=ASSEMBLER + HYBRID_ASSEMBLER, sample=SAMPLES),
+            expand("results/05_binning/{binner_lr}/bins/{assembler_lr}/{sample_lr}",
+                   binner_lr = LONG_READ_BINNER, assembler_lr=ASSEMBLER + HYBRID_ASSEMBLER, sample_lr=SAMPLES),
             expand("results/06_binning_qc/checkm2/samples/{sample}/all_quality_reports.pdf",
                    sample=SAMPLES),
             # bins refinement (only if multiple binning methods were used)
             expand("results/07_bins_refinement/binette/{assembler}/{sample}", 
                    assembler=ASSEMBLER + LONG_READ_ASSEMBLER + HYBRID_ASSEMBLER, sample=SAMPLES + SAMPLES_LR) if len(LONG_READ_BINNER) > 1 or len(SHORT_READ_BINNER) > 1 else [],          
-            # bins post-processing
+            # bins post-processing — dRep and quality filtration always present
             expand("results/08_bins_postprocessing/dRep/{ani}/{assembler}",
                    assembler=ASSEMBLER + LONG_READ_ASSEMBLER + HYBRID_ASSEMBLER, ani = ANI_THRESHOLD),
             expand("results/08_bins_postprocessing/dereplicated_genomes_filtered_by_quality/{ani}/{assembler}/bins",
@@ -468,22 +504,17 @@ rule all:
             # strains profiling
             #      -> inStrain
             expand("results/10_strain_profiling/inStrain/{ani}/{assembler}/compare",
-                   assembler = ASSEMBLER + HYBRID_ASSEMBLER + ASSEMBLER_LR, ani = DEREPLICATED_GENOMES_THRESHOLD_TO_PROFILE),
+                   assembler = ASSEMBLER + HYBRID_ASSEMBLER + LONG_READ_ASSEMBLER, ani = DEREPLICATED_GENOMES_THRESHOLD_TO_PROFILE),
 ```
 
 </details>
 
-### CLI
-
-Note that a CLI can help to build the YAML configuration as well as the Snakefile.
-See [*Help with configuration file*](https://github.com/UMMISCO/strainmake?tab=readme-ov-file#help-with-configuration-file).
-
 ## Running the pipeline
 
-Before running, check that no error is raised using Snakemake's dry-run mode:
+Before running, check that no error is raised using the dry-run mode:
 
 ```sh
-snakemake -n
+strainmake run --dry-run --snakefile workflow/Snakefile_example.smk
 ```
 
 You should see no error and, among other, the number of jobs to be executed.
@@ -492,10 +523,16 @@ You can run the pipeline with the following command (adapt `JOBS` as needed):
 
 ```sh
 JOBS=50
-snakemake -j $JOBS --use-conda
+strainmake run --cores $JOBS --snakefile workflow/Snakefile_example.smk
 ```
 
-Several other Snakemake parameters can be used, you can find them [there](https://snakemake.readthedocs.io/en/stable/executing/cli.html#all-options).
+Extra Snakemake flags can be passed after `--`:
+
+```sh
+strainmake run --cores $JOBS --snakefile workflow/Snakefile_example.smk -- --rerun-incomplete --keep-going
+```
+
+See the [Snakemake CLI reference](https://snakemake.readthedocs.io/en/stable/executing/cli.html#all-options) for all available options.
 
 ## Some outputs to check
 
@@ -751,13 +788,10 @@ inStrain  minimap2  refs
 You can generate a [MultiQC](https://seqera.io/multiqc/) report of results generated by tools supported by MultiQC:
 
 ```sh
-conda install -c bioconda multiqc
-
-python3 workflow/scripts/multiqc_results/generate_multiqc_report.py \
-  --results-dir results/ --log-dir logs/ \
-  --output-dir multiqc_report \
-  --multiqc-config workflow/scripts/multiqc_results/multiqc_config.yaml
+strainmake report --results results/ --logs logs/ --output multiqc_report/
 ```
+
+> **Note:** `strainmake report` requires `multiqc` to be installed. If you haven't already: `conda install -c bioconda multiqc`.
 
 If using the Docker version, use a command like:
 
@@ -766,7 +800,7 @@ docker run --rm -it \
   -v ... \
   --entrypoint /opt/conda/envs/snakemake8.24.1/bin/python3 \
   strainmake:latest \
-  workflow/scripts/multiqc_results/generate_multiqc_report.py --help
+  report --help
 ```
 
 See also the [README](https://github.com/UMMISCO/strainmake/tree/master/workflow/scripts/multiqc_results#readme).
