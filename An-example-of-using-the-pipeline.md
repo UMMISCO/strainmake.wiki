@@ -796,10 +796,9 @@ strainmake report --results results/ --logs logs/ --output multiqc_report/
 If using the Docker version, use a command like:
 
 ```sh
-docker run --rm -it \
+docker run --rm \
   -v ... \
-  --entrypoint /opt/conda/envs/snakemake8.24.1/bin/python3 \
-  strainmake:latest \
+  bapt931894/strainmake:latest \
   report --help
 ```
 
